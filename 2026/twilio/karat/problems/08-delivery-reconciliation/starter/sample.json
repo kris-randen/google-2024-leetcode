@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "id": "a",
+      "message": "m",
+      "tenant": "t",
+      "version": 1,
+      "status": "queued"
+    }
+  ]
+}

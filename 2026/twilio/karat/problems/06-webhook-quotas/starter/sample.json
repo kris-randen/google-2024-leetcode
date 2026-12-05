@@ -1,0 +1,12 @@
+{
+  "window": 10,
+  "tenantLimit": 2,
+  "requests": [
+    {
+      "tenant": "t",
+      "route": "a",
+      "at": 0,
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "operations": [
+    {
+      "op": "submit",
+      "id": "a"
+    },
+    {
+      "op": "poll",
+      "now": 0,
+      "k": 1
+    }
+  ]
+}

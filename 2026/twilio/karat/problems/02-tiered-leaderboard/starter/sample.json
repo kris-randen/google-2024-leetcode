@@ -1,0 +1,11 @@
+{
+  "ballots": [
+    {
+      "id": "v1",
+      "tier": "standard",
+      "ranks": [
+        "a"
+      ]
+    }
+  ]
+}

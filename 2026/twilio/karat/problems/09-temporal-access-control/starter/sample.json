@@ -1,0 +1,21 @@
+{
+  "rules": [
+    {
+      "subject": "ana",
+      "kind": "user",
+      "asset": "media",
+      "action": "read",
+      "start": 0,
+      "end": 8,
+      "effect": "allow"
+    }
+  ],
+  "queries": [
+    {
+      "user": "ana",
+      "at": 3,
+      "asset": "media",
+      "action": "read"
+    }
+  ]
+}

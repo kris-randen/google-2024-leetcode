@@ -1,0 +1,24 @@
+{
+  "window": [
+    0,
+    8
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "id": "1",
+      "room": "lab",
+      "person": "ana",
+      "at": 1,
+      "action": "enter"
+    },
+    {
+      "seq": 2,
+      "id": "2",
+      "room": "lab",
+      "person": "ana",
+      "at": 3,
+      "action": "exit"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "usage": [
+    {
+      "id": "a",
+      "tenant": "t",
+      "at": 0,
+      "units": 3
+    }
+  ],
+  "rates": [
+    {
+      "upTo": null,
+      "cents": 2
+    }
+  ]
+}

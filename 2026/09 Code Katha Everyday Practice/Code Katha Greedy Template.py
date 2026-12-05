@@ -37,7 +37,7 @@ Constraints:
 
 """
 
-def canJump(self, nums: List[int]) -> bool:
+def can_jump(nums: List[int]) -> bool:
     return False
 
 
@@ -78,7 +78,7 @@ It's guaranteed that you can reach nums[n - 1].
 
 """
 
-def jump(self, nums: List[int]) -> int:
+def min_jumps(nums: List[int]) -> int:
     return 0
 
 """
@@ -124,7 +124,7 @@ intervals[i].length == 2
 from typing import List
 
 
-def eraseOverlapIntervals(self, intervals: List[List[int]]) -> int:
+def erase_overlapping(intervals: List[List[int]]) -> int:
         return 0
 
 
@@ -177,7 +177,7 @@ Constraints:
 """
 
 
-def videoStitching(self, clips: List[List[int]], time: int) -> int:
+def video_stitching(clips: List[List[int]], time: int) -> int:
         return 0
 
 """
@@ -226,7 +226,7 @@ ranges.length == n + 1
 """
 
 
-def minTaps(self, n: int, ranges: List[int]) -> int:
+def min_taps(n: int, ranges: List[int]) -> int:
     return 0
 
 
@@ -278,7 +278,7 @@ Constraints:
 """
 
 
-def minimumAddedCoins(self, coins: List[int], target: int) -> int:
+def min_added_coins(coins: List[int], target: int) -> int:
     return 0
 
 
@@ -335,7 +335,7 @@ coins.length == n
 """
 
 
-def getMaximumConsecutive(self, coins: List[int]) -> int:
+def max_consecutive(coins: List[int]) -> int:
     return 0
 
 
@@ -382,7 +382,7 @@ nums is sorted in ascending order.
 
 """
 
-def minPatches(self, nums: List[int], n: int) -> int:
+def min_patches(nums: List[int], n: int) -> int:
     return 0
 
 
@@ -402,7 +402,6 @@ Return the length longest chain which can be formed.
 
 You do not need to use up all the given intervals. You can select pairs in any order.
 
- 
 
 Example 1:
 
@@ -414,7 +413,7 @@ Example 2:
 Input: pairs = [[1,2],[7,8],[4,5]]
 Output: 3
 Explanation: The longest chain is [1,2] -> [4,5] -> [7,8].
- 
+
 
 Constraints:
 
@@ -424,7 +423,7 @@ n == pairs.length
 
 """
 
-def findLongestChain(self, pairs: List[List[int]]) -> int:
+def longest_chain(pairs: List[List[int]]) -> int:
     return 0
 
 
@@ -473,7 +472,7 @@ points[i].length == 2
 
 """
 
-def findMinArrowShots(self, points: List[List[int]]) -> int:
+def min_arrows(self, points: List[List[int]]) -> int:
     return 0
 
 

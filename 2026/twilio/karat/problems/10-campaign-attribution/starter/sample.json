@@ -1,0 +1,20 @@
+{
+  "campaigns": [
+    {
+      "id": "a",
+      "start": 0,
+      "end": 6,
+      "priority": 0,
+      "segment": "north",
+      "tier": "free"
+    }
+  ],
+  "events": [
+    {
+      "id": "1",
+      "at": 3,
+      "value": 1,
+      "segment": "north"
+    }
+  ]
+}

@@ -1,0 +1,525 @@
+"""
+
+Code Katha 31st Oct 2026
+
+"""
+
+
+from __future__ import annotations
+from collections import deque, defaultdict
+from typing import Optional, Iterator, Iterable, List
+
+
+"""
+
+Linked List
+
+"""
+
+
+class Node:
+    def __init__(
+            self,
+            val: int = 0,
+            next: Optional[Node] = None
+    ):
+        self.val = val
+        self.next = next
+
+    def __iter__(self):
+        node = self
+        while node:
+            next = node.next
+            yield node
+            node = next
+
+
+def all_nodes(x: Optional[Node]) -> Iterator[Node]:
+    return iter(x) if x else iter(())
+
+
+def all_values(xs: Iterable[Node]) -> Iterator[int]:
+    return (x.val for x in xs)
+
+
+def detach_front(x: Node) -> tuple[Node, Optional[Node]]:
+    rest = x.next
+    x.next = None
+    return x, rest
+
+
+def attach_after(tail: Node, x: Node) -> Node:
+    tail.next = x
+    x.next = None
+    return x
+
+
+def trim_after(prev: Node) -> Optional[Node]:
+    rest = prev.next
+    prev.next = None
+    return rest
+
+
+def delete_after(prev: Node) -> Optional[Node]:
+    target = prev.next
+    if not target:
+        return None
+
+    prev.next = target.next
+    target.next = None
+    return target
+
+
+def advance(x: Optional[Node], k: int) -> Optional[Node]:
+    if not x or k <= 0:
+        return x
+
+    for _ in range(k):
+        if not x: break
+        x = x.next
+    return x
+
+
+def has_k_nodes(x: Optional[Node], k: int) -> bool:
+    return k <= 0 or advance(x, k - 1) is not None
+
+
+def right_middle(x: Optional[Node]) -> Optional[Node]:
+    slow = fast = x
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+
+
+def left_middle(x: Optional[Node]) -> Optional[Node]:
+    if not x:
+        return None
+
+    slow, fast = x, x.next
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+
+
+def split(x: Optional[Node]) -> tuple[Optional[Node], Optional[Node]]:
+    if not (left := x):
+        return None, None
+
+    mid = left_middle(left)
+    right = trim_after(mid)
+    return left, right
+
+
+def weave(a: Optional[Node], b: Optional[Node]) -> Optional[Node]:
+    dummy = tail = Node()
+
+    while a or b:
+        if a:
+            node, a = detach_front(a)
+            tail = attach_after(tail, node)
+        if b:
+            node, b = detach_front(b)
+            tail = attach_after(tail, node)
+
+    return dummy.next
+
+
+def merge(a: Optional[Node], b: Optional[Node]) -> Optional[Node]:
+    dummy = tail = Node()
+
+    while a and b:
+        if a.val <= b.val:
+            node, a = detach_front(a)
+        else:
+            node, b = detach_front(b)
+        tail = attach_after(tail, node)
+
+    tail.next = a or b
+    return dummy.next
+
+
+def sort_list(x: Optional[Node]) -> Optional[Node]:
+    if not x or not x.next:
+        return x
+
+    left, right = split(x)
+    return merge(
+        sort_list(left),
+        sort_list(right)
+    )
+
+
+def cycle_meet(x: Optional[Node]) -> Optional[Node]:
+    if not x:
+        return None
+
+    slow = fast = x
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+
+        if slow is fast:
+            return slow
+
+    return None
+
+
+def has_cycle(x: Optional[Node]) -> bool:
+    return cycle_meet(x) is not None
+
+
+def cycle_start(x: Optional[Node]) -> Optional[Node]:
+    meet = cycle_meet(x)
+    if not meet:
+        return None
+
+    slow, fast = x, meet
+    while slow is not fast:
+        slow = slow.next
+        fast = fast.next
+    return slow
+
+
+def remove_kth_from_end(x: Optional[Node], k: int) -> Optional[Node]:
+    if not x or k <= 0 or not has_k_nodes(x, k):
+        return x
+
+    dummy = Node(0, x)
+    slow = fast = dummy
+    fast = advance(fast, k)
+
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next
+
+    delete_after(slow)
+    return dummy.next
+
+
+def reverse(x: Optional[Node]) -> Optional[Node]:
+    prev, curr = None, x
+    while curr:
+        next = curr.next
+        curr.next = prev
+        prev = curr
+        curr = next
+    return prev
+
+
+def reverse_prefix(x: Optional[Node], k: int) -> tuple[Optional[Node], Optional[Node], Optional[Node]]:
+    if not x or k <= 0:
+        return None, None, x
+
+    prev, tail, curr = None, x, x
+    for _ in range(k):
+        if not curr: break
+        next = curr.next
+        curr.next = prev
+        prev = curr
+        curr = next
+    return prev, tail, curr
+
+
+def reverse_between(x: Optional[Node], left: int, right: int) -> Optional[Node]:
+    if not x or left >= right or left <= 0 or not has_k_nodes(x, left):
+        return x
+
+    dummy = Node(0, x)
+    before = advance(dummy, left - 1)
+    start = before.next
+    length = right - left + 1
+
+    if not has_k_nodes(start, length):
+        return dummy.next
+
+    rhead, rtail, after = reverse_prefix(start, length)
+    before.next = rhead
+    rtail.next = after
+    return dummy.next
+
+
+def reverse_in_k_groups(x: Optional[Node], k: int) -> Optional[Node]:
+    if not x or k <= 1:
+        return x
+
+    dummy = Node(0, x)
+    before = dummy
+    start = before.next
+
+    while has_k_nodes(start, k):
+        rhead, rtail, after = reverse_prefix(start, k)
+
+        before.next = rhead
+        rtail.next = after
+
+        before = rtail
+        start = before.next
+
+    return dummy.next
+
+
+"""
+
+Binary Tree
+
+"""
+
+
+class TreeNode:
+    def __init__(
+            self,
+            val: int = 0,
+            left: Optional[TreeNode] = None,
+            right: Optional[TreeNode] = None,
+            parent: Optional[TreeNode] = None
+    ):
+        self.val = val
+        self.left = left
+        self.right = right
+        self.parent = parent
+        self.count = 1
+        self.height = 0
+        update(self)
+
+    def open(self):
+        return self.val, self.left, self.right
+
+
+def size(x: Optional[TreeNode]) -> int:
+    return x.count if x else 0
+
+
+def height(x: Optional[TreeNode]) -> int:
+    return x.height if x else -1
+
+
+def size_update(x: Optional[TreeNode]):
+    if not x: return
+    x.count = 1 + size(x.left) + size(x.right)
+
+
+def height_update(x: Optional[TreeNode]):
+    if not x: return
+    x.height = 1 + max(height(x.left), height(x.right))
+
+
+def update(x: Optional[TreeNode]) -> Optional[TreeNode]:
+    size_update(x)
+    height_update(x)
+    return x
+
+
+def is_leaf(x: Optional[TreeNode]) -> bool:
+    return (
+        x is not None and
+        x.left is None and
+        x.right is None
+    )
+
+
+def is_left_child(x: Optional[TreeNode]) -> bool:
+    return (
+        x is not None and
+        x.parent is not None and
+        x is x.parent.left
+    )
+
+
+def is_right_child(x: Optional[TreeNode]) -> bool:
+    return (
+        x is not None and
+        x.parent is not None and
+        x is x.parent.right
+    )
+
+
+def nodes_inorder(root: Optional[TreeNode]) -> Iterator[TreeNode]:
+    if not root: return
+
+    yield from nodes_inorder(root.left)
+    yield root
+    yield from nodes_inorder(root.right)
+
+
+def iter_inorder(root: Optional[TreeNode]) -> Iterator[TreeNode]:
+    stack = [(root, False)]
+
+    while stack:
+        node, emit = stack.pop()
+        if not node:
+            continue
+
+        if emit:
+            yield node
+        else:
+            stack.append((node.right, False))
+            stack.append((node, True))
+            stack.append((node.left, False))
+
+
+def nodes_preorder(root: Optional[TreeNode]) -> Iterator[TreeNode]:
+    if not root: return
+
+    yield root
+    yield from nodes_preorder(root.left)
+    yield from nodes_preorder(root.right)
+
+
+def iter_preorder(root: Optional[TreeNode]) -> Iterator[TreeNode]:
+    stack = [(root, False)]
+
+    while stack:
+        node, emit = stack.pop()
+        if not node:
+            continue
+
+        if emit:
+            yield node
+        else:
+            stack.append((node.right, False))
+            stack.append((node.left, False))
+            stack.append((node, True))
+
+
+def nodes_postorder(root: Optional[TreeNode]) -> Iterator[TreeNode]:
+    if not root: return
+
+    yield from nodes_postorder(root.left)
+    yield from nodes_postorder(root.right)
+    yield root
+
+
+def iter_postorder(root: Optional[TreeNode]) -> Iterator[TreeNode]:
+    stack = [(root, False)]
+
+    while stack:
+        node, emit = stack.pop()
+        if not node:
+            continue
+
+        if emit:
+            yield node
+        else:
+            stack.append((node, True))
+            stack.append((node.right, False))
+            stack.append((node.left, False))
+
+
+def level_order(root: Optional[TreeNode]) -> Iterator[List[TreeNode]]:
+    if not root: return
+
+    q = deque([root])
+    while q:
+        level, level_size = [], len(q)
+        for _ in range(level_size):
+            node = q.popleft()
+            level.append(node)
+
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+
+        yield level
+
+
+def level_order_pos(root: Optional[TreeNode]) -> Iterator[tuple[int, int, int, int, TreeNode]]:
+    if not root: return
+
+    q = deque([(0, 0, 1, root.val, root)])
+    while q:
+        col, row, index, val, node = q.popleft()
+        yield col, row, index, val, node
+
+        if left := node.left:
+            q.append((col - 1, row + 1, 2 * index, left.val, left))
+
+        if right := node.right:
+            q.append((col + 1, row + 1, 2 * index + 1, right.val, right))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
