@@ -1,6 +1,11 @@
+"""
+
+Code Katha 5th Dec 2026 Greedy
+
+"""
+
 from __future__ import annotations
 from typing import List
-
 
 """
 
@@ -14,7 +19,7 @@ You are given an integer array nums. You are initially positioned at the array's
 
 Return true if you can reach the last index, or false otherwise.
 
- 
+
 
 Example 1:
 
@@ -26,7 +31,7 @@ Example 2:
 Input: nums = [3,2,1,0,4]
 Output: false
 Explanation: You will always arrive at index 3 no matter what. Its maximum jump length is 0, which makes it impossible to reach the last index.
- 
+
 
 Constraints:
 
@@ -35,8 +40,16 @@ Constraints:
 
 """
 
+
 def can_jump(nums: List[int]) -> bool:
-    return False
+    reach = 0
+
+    for i, step in enumerate(nums):
+        if i > reach:
+            return False
+        reach = max(reach, i + step)
+
+    return True
 
 
 """
@@ -55,7 +68,7 @@ Each element nums[i] represents the maximum length of a forward jump from index 
 i + j < n
 Return the minimum number of jumps to reach index n - 1. The test cases are generated such that you can reach index n - 1.
 
- 
+
 
 Example 1:
 
@@ -66,7 +79,7 @@ Example 2:
 
 Input: nums = [2,3,0,1,4]
 Output: 2
- 
+
 
 Constraints:
 
@@ -76,8 +89,19 @@ It's guaranteed that you can reach nums[n - 1].
 
 """
 
+
 def min_jumps(nums: List[int]) -> int:
-    return 0
+    jumps, reach, frontier = 0, 0, 0
+
+    for i, step in enumerate(nums[:-1]):
+        frontier = max(frontier, i + step)
+
+        if i == reach:
+            reach = frontier
+            jumps += 1
+
+    return jumps
+
 
 """
 
@@ -118,8 +142,20 @@ intervals[i].length == 2
 
 """
 
+def max_non_overlapping(intervals: List[List[int]]) -> int:
+    intervals.sort(key=lambda x: x[1])
+    num, end = 0, float('-inf')
+
+    for left, right in intervals:
+        if left >= end:
+            end = max(end, right)
+            num += 1
+
+    return num
+
 def erase_overlapping(intervals: List[List[int]]) -> int:
-        return 0
+    return len(intervals) - max_non_overlapping(intervals)
+
 
 """
 
@@ -138,7 +174,7 @@ We can cut these clips into segments freely.
 For example, a clip [0, 7] can be cut into segments [0, 1] + [1, 3] + [3, 7].
 Return the minimum number of clips needed so that we can cut the clips into segments that cover the entire sporting event [0, time]. If the task is impossible, return -1.
 
- 
+
 
 Example 1:
 
@@ -158,7 +194,7 @@ Example 3:
 Input: clips = [[0,1],[6,8],[0,2],[5,6],[0,4],[0,3],[6,7],[1,3],[4,7],[1,4],[2,5],[2,6],[3,4],[4,5],[5,7],[6,9]], time = 9
 Output: 3
 Explanation: We can take clips [0,4], [4,7], and [6,9].
- 
+
 
 Constraints:
 
@@ -169,8 +205,25 @@ Constraints:
 """
 
 
-def min_cover(intervals: List[List[int]], finish: int) -> int:
-        return 0
+def min_cover(intervals: List[List[int]], target: int) -> int:
+    intervals.sort()
+    i, cover, end = 0, 0, 0
+
+    while end < target:
+        reach = end
+
+        while i < len(intervals) and intervals[i][0] <= end:
+            reach = max(reach, intervals[i][1])
+            i += 1
+
+        if reach == end:
+            return -1
+
+        cover += 1
+        end = reach
+
+    return cover
+
 
 """
 
@@ -188,7 +241,7 @@ Given an integer n and an integer array ranges of length n + 1 where ranges[i] (
 
 Return the minimum number of taps that should be open to water the whole garden, If the garden cannot be watered return -1.
 
- 
+
 
 Example 1:
 
@@ -207,7 +260,7 @@ Example 2:
 Input: n = 3, ranges = [0,0,0,0]
 Output: -1
 Explanation: Even if you activate all the four taps you cannot water the whole garden.
- 
+
 
 Constraints:
 
@@ -217,8 +270,34 @@ ranges.length == n + 1
 
 """
 
+def clip(i: int, n: int, radius: int) -> List[int]:
+    return [max(0, i - radius), min(n, i + radius)]
+
+def parse(n: int, ranges: List[int]) -> List[List[int]]:
+    return [clip(i, n, radius) for i, radius in enumerate(ranges)]
+
+def min_cover(intervals: List[List[int]], target: int) -> int:
+    intervals.sort()
+    i, end, cover = 0, 0, 0
+
+    while end < target:
+        reach = end
+
+        while i < len(intervals) and intervals[i][0] <= end:
+            reach = max(reach, intervals[i][1])
+            i += 1
+
+        if reach == end:
+            return -1
+
+        cover += 1
+        end = reach
+
+    return cover
+
 def min_taps(n: int, ranges: List[int]) -> int:
-    return 0
+    return min_cover(parse(n, ranges), n)
+
 
 """
 
@@ -272,9 +351,15 @@ coins.length == n
 
 """
 
-
 def max_consecutive(nums: List[int]) -> int:
-    return 0
+    nums.sort()
+    i, reach = 0, 0
+
+    while i < len(nums) and nums[i] <= reach + 1:
+        reach += nums[i]
+        i += 1
+
+    return reach + 1
 
 
 """
@@ -293,7 +378,7 @@ Return the minimum number of coins of any value that need to be added to the arr
 
 A subsequence of an array is a new non-empty array that is formed from the original array by deleting some (possibly none) of the elements without disturbing the relative positions of the remaining elements.
 
- 
+
 
 Example 1:
 
@@ -313,7 +398,7 @@ Input: coins = [1,1,1], target = 20
 Output: 3
 Explanation: We need to add coins 4, 8, and 16. The resulting array will be [1,1,1,4,8,16].
 It can be shown that all integers from 1 to 20 are obtainable from the resulting array, and that 3 is the minimum number of coins that need to be added to the array.
- 
+
 
 Constraints:
 
@@ -325,7 +410,19 @@ Constraints:
 
 
 def min_patches(nums: List[int], target: int) -> int:
-    return 0
+    nums.sort()
+    i, patches, reach = 0, 0, 0
+
+    while reach < target:
+        if i < len(nums) and nums[i] <= reach + 1:
+            reach += nums[i]
+            i += 1
+        else:
+            reach += reach + 1
+            patches += 1
+
+    return patches
+
 
 """
 
@@ -339,7 +436,7 @@ Given a sorted integer array nums and an integer n, add/patch elements to the ar
 
 Return the minimum number of patches required.
 
- 
+
 
 Example 1:
 
@@ -359,7 +456,7 @@ Example 3:
 
 Input: nums = [1,2,2], n = 5
 Output: 0
- 
+
 
 Constraints:
 
@@ -370,8 +467,21 @@ nums is sorted in ascending order.
 
 """
 
+
 def min_patches(nums: List[int], target: int) -> int:
-    return 0
+    nums.sort()
+    i, reach, patches = 0, 0, 0
+
+    while reach < target:
+        if i < len(nums) and nums[i] <= reach + 1:
+            reach += nums[i]
+            i += 1
+        else:
+            reach += reach + 1
+            patches += 1
+
+    return patches
+
 
 """
 
@@ -410,8 +520,21 @@ n == pairs.length
 
 """
 
+def max_non_overlapping(intervals: List[List[int]]) -> int:
+    intervals.sort(key=lambda x: x[1])
+    num, end = 0, float('-inf')
+
+    for left, right in intervals:
+        if left > end:
+            num += 1
+            end = max(end, right)
+
+    return num
+
+
 def longest_chain(pairs: List[List[int]]) -> int:
-    return 0
+    return max_non_overlapping(intervals)
+
 
 """
 
@@ -427,7 +550,7 @@ Arrows can be shot up directly vertically (in the positive y-direction) from dif
 
 Given the array points, return the minimum number of arrows that must be shot to burst all balloons.
 
- 
+
 
 Example 1:
 
@@ -448,7 +571,7 @@ Output: 2
 Explanation: The balloons can be burst by 2 arrows:
 - Shoot an arrow at x = 2, bursting the balloons [1,2] and [2,3].
 - Shoot an arrow at x = 4, bursting the balloons [3,4] and [4,5].
- 
+
 
 Constraints:
 
@@ -458,8 +581,20 @@ points[i].length == 2
 
 """
 
+def max_non_overlapping(intervals: List[List[int]]) -> int:
+    intervals.sort(key=lambda x: x[1])
+    num, end = 0, float('-inf')
+
+    for left, right in intervals:
+        if left > end:
+            end = max(end, right)
+            num += 1
+
+    return num
+
 def min_arrows(points: List[List[int]]) -> int:
-    return 0
+    return max_non_overlapping(points)
+
 
 """
 
@@ -479,7 +614,7 @@ A containing set is an array nums where each interval from intervals has at leas
 For example, if intervals = [[1,3], [3,7], [8,9]], then [1,2,4,7,8,9] and [2,3,4,8,9] are containing sets.
 Return the minimum possible size of a containing set.
 
- 
+
 
 Example 1:
 
@@ -499,7 +634,7 @@ Input: intervals = [[1,2],[2,3],[2,4],[4,5]]
 Output: 5
 Explanation: let nums = [1, 2, 3, 4, 5].
 It can be shown that there cannot be any containing array of size 4.
- 
+
 
 Constraints:
 
@@ -509,8 +644,23 @@ intervals[i].length == 2
 
 """
 
+
 def min_containing_set(intervals: list[list[int]]) -> int:
-    return 0
+    intervals.sort(key=lambda interval: (interval[1], -interval[0]))
+    count, a, b = 0, float('-inf'), float('-inf')
+
+    for left, right in intervals:
+        if left <= a:
+            continue
+        elif left <= b:
+            count += 1
+            a, b = b, right
+        else:
+            count += 2
+            a, b = right - 1, right
+
+    return count
+
 
 """
 
@@ -522,7 +672,7 @@ https://leetcode.com/problems/meeting-rooms-ii/description/
 
 Given an array of meeting time intervals intervals where intervals[i] = [starti, endi], return the minimum number of conference rooms required.
 
- 
+
 
 Example 1:
 
@@ -532,7 +682,7 @@ Example 2:
 
 Input: intervals = [[7,10],[2,4]]
 Output: 1
- 
+
 
 Constraints:
 
@@ -541,8 +691,26 @@ Constraints:
 
 """
 
+
+def max_intersections(intervals: List[List[int]]) -> int:
+    intervals.sort()
+    active, peak, ends = 0, 0, []
+
+    for left, right in intervals:
+        heappush(ends, right)
+        active += 1
+
+        while ends and ends[0] <= left:
+            heappop(ends)
+            active -= 1
+
+        peak = max(peak, active)
+
+    return peak
+
 def min_rooms(intervals: List[List[int]]) -> int:
-    return 0
+    return max_intersections(intervals)
+
 
 """
 
@@ -560,7 +728,7 @@ Return the minimum number of groups you need to make.
 
 Two intervals intersect if there is at least one common number between them. For example, the intervals [1, 5] and [5, 8] intersect.
 
- 
+
 
 Example 1:
 
@@ -576,7 +744,7 @@ Example 2:
 Input: intervals = [[1,3],[5,6],[8,10],[11,13]]
 Output: 1
 Explanation: None of the intervals overlap, so we can put all of them in one group.
- 
+
 
 Constraints:
 
@@ -586,8 +754,25 @@ intervals[i].length == 2
 
 """
 
+def max_intersections(intervals: List[List[int]]) -> int:
+    intervals.sort()
+    active, peak, ends = 0, 0, []
+
+    for left, right in intervals:
+        heappush(ends, right)
+        active += 1
+
+        while ends and ends[0] < left:
+            heappop(ends)
+            active -= 1
+
+        peak = max(peak, active)
+
+    return peak
+
 def min_groups(intervals: List[List[int]]) -> int:
-    return 0
+    return max_intersections(intervals)
+
 
 """
 
@@ -602,7 +787,7 @@ You are also given an integer array queries. The answer to the jth query is the 
 
 Return an array containing the answers to the queries.
 
- 
+
 
 Example 1:
 
@@ -622,7 +807,7 @@ Explanation: The queries are processed as follows:
 - Query = 19: None of the intervals contain 19. The answer is -1.
 - Query = 5: The interval [2,5] is the smallest interval containing 5. The answer is 5 - 2 + 1 = 4.
 - Query = 22: The interval [20,25] is the smallest interval containing 22. The answer is 25 - 20 + 1 = 6.
- 
+
 
 Constraints:
 
@@ -634,8 +819,26 @@ intervals[i].length == 2
 
 """
 
-def min_interval(intervals: List[List[int]], queries: List[int]) -> List[int]:
-    return []
+
+def min_intervals(intervals: List[List[int]], queries: List[int]) -> List[int]:
+    intervals.sort()
+    qs = sorted([(query, index) for index, query in enumerate(queries)])
+    i, answer, feasible = 0, [-1] * len(queries), []
+
+    for query, index in qs:
+        while i < len(intervals) and intervals[i][0] <= query:
+            left, right = intervals[i]
+            heappush(feasible, (right - left + 1, right))
+            i += 1
+
+        while feasible and feasible[0][1] < query:
+            heappop(feasible)
+
+        if feasible:
+            answer[index] = feasible[0][0]
+
+    return answer
+
 
 """
 
@@ -655,7 +858,7 @@ Return the minimum number of refueling stops the car must make in order to reach
 
 Note that if the car reaches a gas station with 0 fuel left, the car can still refuel there. If the car reaches the destination with 0 fuel left, it is still considered to have arrived.
 
- 
+
 
 Example 1:
 
@@ -676,7 +879,7 @@ We drive to position 10, expending 10 liters of fuel.  We refuel from 0 liters t
 Then, we drive from position 10 to position 60 (expending 50 liters of fuel),
 and refuel from 10 liters to 50 liters of gas.  We then drive to and reach the target.
 We made 2 refueling stops along the way, so we return 2.
- 
+
 
 Constraints:
 
@@ -688,7 +891,21 @@ Constraints:
 """
 
 def min_stops(target: int, start: int, stations: List[List[int]]) -> int:
-    return 0
+    stations.sort()
+    i, reach, feasible, stops = 0, start, [], 0
+
+    while reach < target:
+        while i < len(stations) and stations[i][0] <= reach:
+            heappush(feasible, -stations[i][1])
+            i += 1
+
+        if not feasible:
+            return -1
+
+        reach += -heappop(feasible)
+        stops += 1
+
+    return stops
 
 """
 
@@ -708,7 +925,7 @@ Pick a list of at most k distinct projects from given projects to maximize your 
 
 The answer is guaranteed to fit in a 32-bit signed integer.
 
- 
+
 
 Example 1:
 
@@ -723,7 +940,7 @@ Example 2:
 
 Input: k = 3, w = 0, profits = [1,2,3], capital = [0,1,2]
 Output: 6
- 
+
 
 Constraints:
 
@@ -737,8 +954,24 @@ n == capital.length
 
 """
 
-def max_capital(k: int, w: int, profits: list[int], capital: list[int]) -> int:
-    return 0
+
+def max_capital(k: int, w: int, profits: List[int], capitals: List[int]) -> int:
+    cps = sorted(zip(capitals, profits))
+    i, takes, total, feasible = 0, 0, w, []
+
+    while takes < k:
+        while i < len(cps) and cps[i][0] <= total:
+            heappush(feasible, -cps[i][1])
+            i += 1
+
+        if not feasible:
+            return total
+
+        total += -heappop(feasible)
+        takes += 1
+
+    return total
+
 
 """
 
@@ -758,7 +991,7 @@ If the current building's height is greater than or equal to the next building's
 If the current building's height is less than the next building's height, you can either use one ladder or (h[i+1] - h[i]) bricks.
 Return the furthest building index (0-indexed) you can reach if you use the given ladders and bricks optimally.
 
- 
+
 
 Example 1:
 
@@ -779,7 +1012,7 @@ Example 3:
 
 Input: heights = [14,3,19,3], bricks = 17, ladders = 0
 Output: 3
- 
+
 
 Constraints:
 
@@ -790,25 +1023,42 @@ Constraints:
 
 """
 
-def farthest_building(heights: list[int], bricks: int, ladders: int) -> int:
-    return 0
+def farthest(heights: List[int], bricks: int, ladders: int) -> int:
+    i, paid = 0, []
+
+    for i in range(len(heights) - 1):
+        climb = heights[i + 1] - heights[i]
+
+        if climb <= 0:
+            continue
+
+        heappush(paid, -climb)
+        bricks -= climb
+
+        if bricks < 0:
+            if ladders == 0:
+                return i
+
+            bricks += -heappop(paid)
+            ladders -= 1
+
+    return len(heights) - 1
 
 """
 
 630. Course Schedule III
 Solved
 Hard
-Topics
-conpanies icon
-Companies
-Hint
+
+https://leetcode.com/problems/course-schedule-iii/description/
+
 There are n different online courses numbered from 1 to n. You are given an array courses where courses[i] = [durationi, lastDayi] indicate that the ith course should be taken continuously for durationi days and must be finished before or on lastDayi.
 
 You will start on the 1st day and you cannot take two or more courses simultaneously.
 
 Return the maximum number of courses that you can take.
 
- 
+
 
 Example 1:
 
@@ -828,7 +1078,7 @@ Example 3:
 
 Input: courses = [[3,2],[4,3]]
 Output: 0
- 
+
 
 Constraints:
 
@@ -837,3 +1087,5 @@ Constraints:
 
 """
 
+def schedule(courses: List[List[int]]) -> int:
+    pass
